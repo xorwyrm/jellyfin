@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<tt xml:lang="en" timing="Word" xmlns="http://www.w3.org/ns/ttml" xmlns:ttm="http://www.w3.org/ns/ttml#metadata" xmlns:itunes="http://music.apple.com/ttml">
+  <head>
+    <metadata>
+      <ttm:agent id="singerA" type="person">
+        <ttm:name>Alice</ttm:name>
+      </ttm:agent>
+      <ttm:agent id="singerB" type="person">
+        <ttm:name>Bob</ttm:name>
+      </ttm:agent>
+      <ttm:agent id="bgVoice" type="other">
+        <ttm:name>Background Vocal</ttm:name>
+      </ttm:agent>
+      <itunes:iTunesMetadata>
+        <itunes:songwriters>
+          <itunes:songwriter>Songwriter One</itunes:songwriter>
+          <itunes:songwriter>Songwriter Two</itunes:songwriter>
+        </itunes:songwriters>
+        <itunes:translations>
+          <itunes:translation>
+            <itunes:text for="L1">Bonjour le monde</itunes:text>
+            <itunes:text for="L2">C'est la vie</itunes:text>
+          </itunes:translation>
+        </itunes:translations>
+      </itunes:iTunesMetadata>
+    </metadata>
+  </head>
+  <body>
+    <div itunes:songPart="Verse 1" ttm:agent="singerA">
+      <p begin="0.5s" end="4.0s" key="L1">
+        <span begin="0.5s" end="1.0s">Hello </span>
+        <span begin="1.0s" end="2.0s">world </span>
+        <span begin="2.0s" end="3.0s">this </span>
+        <span begin="3.0s" end="4.0s">is </span>
+        <span begin="4.0s" end="4.0s">it</span>
+      </p>
+      <p begin="00:05.000" end="00:08.500" key="L2" ttm:agent="singerA singerB">
+        <span begin="5.0" end="6.0">Bob </span>
+        <span begin="6.0" end="7.0">and </span>
+        <span begin="7.0" end="8.0">Alice </span>
+        <span begin="8.0" end="8.5">sing</span>
+      </p>
+    </div>
+    <div itunes:songPart="Chorus" ttm:agent="bgVoice">
+      <p begin="10.0" end="15.0">
+        This is chorus
+      </p>
+    </div>
+  </body>
+</tt>

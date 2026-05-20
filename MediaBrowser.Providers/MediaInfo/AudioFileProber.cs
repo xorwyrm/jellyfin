@@ -564,9 +564,9 @@ namespace MediaBrowser.Providers.MediaInfo
             var externalLyricFiles = _lyricResolver.GetExternalStreams(audio, startIndex, options.DirectoryService, false);
 
             audio.LyricFiles = externalLyricFiles.Select(i => i.Path).Distinct().ToArray();
-            if (externalLyricFiles.Count > 0)
+            foreach (var stream in externalLyricFiles)
             {
-                currentStreams.Add(externalLyricFiles[0]);
+                currentStreams.Add(stream);
             }
         }
 

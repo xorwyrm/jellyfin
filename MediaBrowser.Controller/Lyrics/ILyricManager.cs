@@ -116,4 +116,13 @@ public interface ILyricManager
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The parsed lyric model.</returns>
     Task<LyricDto?> GetLyricsAsync(Audio audio, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Get the existing lyric for the audio with preferred extensions override.
+    /// </summary>
+    /// <param name="audio">The audio item.</param>
+    /// <param name="preferredExtensions">The preferred extensions override.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The parsed lyric model.</returns>
+    Task<LyricDto?> GetLyricsAsync(Audio audio, string[]? preferredExtensions, CancellationToken cancellationToken);
 }

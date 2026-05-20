@@ -177,7 +177,8 @@ namespace Emby.Naming.Common
             [
                 ".lrc",
                 ".elrc",
-                ".txt"
+                ".txt",
+                ".ttml"
             ];
 
             AlbumStackingPrefixes =

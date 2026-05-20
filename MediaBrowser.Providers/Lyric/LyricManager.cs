@@ -267,11 +267,27 @@ public class LyricManager : ILyricManager
     }
 
     /// <inheritdoc />
-    public async Task<LyricDto?> GetLyricsAsync(Audio audio, CancellationToken cancellationToken)
+    public Task<LyricDto?> GetLyricsAsync(Audio audio, CancellationToken cancellationToken)
+        => GetLyricsAsync(audio, null, cancellationToken);
+
+    /// <inheritdoc />
+    public async Task<LyricDto?> GetLyricsAsync(Audio audio, string[]? preferredExtensions, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(audio);
 
-        var lyricStreams = audio.GetMediaStreams().Where(s => s.Type == MediaStreamType.Lyric);
+        var libraryOptions = BaseItem.LibraryManager.GetLibraryOptions(audio);
+        var preferredExts = preferredExtensions ?? libraryOptions.PreferredLyricExtensions ?? [".ttml", ".lrc", ".elrc", ".txt"];
+
+        var lyricStreams = audio.GetMediaStreams()
+            .Where(s => s.Type == MediaStreamType.Lyric)
+            .ToArray() // Materialize to avoid multiple evaluations
+            .OrderBy(s =>
+            {
+                var ext = Path.GetExtension(s.Path);
+                var index = Array.FindIndex(preferredExts, x => string.Equals(x, ext, StringComparison.OrdinalIgnoreCase));
+                return index == -1 ? int.MaxValue : index;
+            });
+
         foreach (var lyricStream in lyricStreams)
         {
             var lyricContents = await File.ReadAllTextAsync(lyricStream.Path, Encoding.UTF8, cancellationToken).ConfigureAwait(false);

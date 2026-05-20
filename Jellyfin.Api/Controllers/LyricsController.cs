@@ -61,6 +61,7 @@ public class LyricsController : BaseJellyfinApiController
     /// Gets an item's lyrics.
     /// </summary>
     /// <param name="itemId">Item id.</param>
+    /// <param name="preferredFormat">Optional preferred lyrics format (e.g. ttml, lrc).</param>
     /// <response code="200">Lyrics returned.</response>
     /// <response code="404">Something went wrong. No Lyrics will be returned.</response>
     /// <returns>An <see cref="OkResult"/> containing the item's lyrics.</returns>
@@ -68,7 +69,9 @@ public class LyricsController : BaseJellyfinApiController
     [Authorize]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<LyricDto>> GetLyrics([FromRoute, Required] Guid itemId)
+    public async Task<ActionResult<LyricDto>> GetLyrics(
+        [FromRoute, Required] Guid itemId,
+        [FromQuery] string? preferredFormat = null)
     {
         var item = _libraryManager.GetItemById<Audio>(itemId, User.GetUserId());
         if (item is null)
@@ -76,7 +79,20 @@ public class LyricsController : BaseJellyfinApiController
             return NotFound();
         }
 
-        var result = await _lyricManager.GetLyricsAsync(item, CancellationToken.None).ConfigureAwait(false);
+        string[]? preferredExtensions = null;
+        if (!string.IsNullOrEmpty(preferredFormat))
+        {
+            if (preferredFormat.Equals("ttml", StringComparison.OrdinalIgnoreCase))
+            {
+                preferredExtensions = [".ttml", ".lrc", ".elrc", ".txt"];
+            }
+            else if (preferredFormat.Equals("lrc", StringComparison.OrdinalIgnoreCase))
+            {
+                preferredExtensions = [".lrc", ".ttml", ".elrc", ".txt"];
+            }
+        }
+
+        var result = await _lyricManager.GetLyricsAsync(item, preferredExtensions, CancellationToken.None).ConfigureAwait(false);
         if (result is not null)
         {
             return Ok(result);

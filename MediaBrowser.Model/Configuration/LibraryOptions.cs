@@ -20,6 +20,7 @@ namespace MediaBrowser.Model.Configuration
             DisabledLocalMetadataReaders = Array.Empty<string>();
             DisabledLyricFetchers = Array.Empty<string>();
             LyricFetcherOrder = Array.Empty<string>();
+            PreferredLyricExtensions = [".ttml", ".lrc", ".elrc", ".txt"];
 
             SkipSubtitlesIfAudioTrackMatches = true;
             RequirePerfectSubtitleMatch = true;
@@ -120,6 +121,8 @@ namespace MediaBrowser.Model.Configuration
         public string[] DisabledLyricFetchers { get; set; }
 
         public string[] LyricFetcherOrder { get; set; }
+
+        public string[] PreferredLyricExtensions { get; set; }
 
         [DefaultValue(false)]
         public bool PreferNonstandardArtistsTag { get; set; }

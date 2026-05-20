@@ -12,12 +12,14 @@ public class LyricLineCue
     /// <param name="endPosition">The end character index of the cue.</param>
     /// <param name="start">The start of the timestamp the lyric is synced to in ticks.</param>
     /// <param name="end">The end of the timestamp the lyric is synced to in ticks.</param>
-    public LyricLineCue(int position, int endPosition, long start, long? end)
+    /// <param name="word">The word text for this cue.</param>
+    public LyricLineCue(int position, int endPosition, long start, long? end, string? word = null)
     {
         Position = position;
         EndPosition = endPosition;
         Start = start;
         End = end;
+        Word = word;
     }
 
     /// <summary>
@@ -39,4 +41,9 @@ public class LyricLineCue
     /// Gets the end timestamp the lyric is synced to in ticks.
     /// </summary>
     public long? End { get; }
+
+    /// <summary>
+    /// Gets the word text.
+    /// </summary>
+    public string? Word { get; }
 }
