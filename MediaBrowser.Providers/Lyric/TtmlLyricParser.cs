@@ -238,69 +238,94 @@ public class TtmlLyricParser : ILyricParser
         var cues = new List<LyricLineCue>();
         bool isWordSynced = string.Equals(timingMode, "Word", StringComparison.OrdinalIgnoreCase);
 
-        var nodes = pEl.Nodes().ToList();
         var interSpanText = new System.Text.StringBuilder();
 
-        for (int i = 0; i < nodes.Count; i++)
+        // Spans can nest: Apple Music wraps background vocals in a
+        // <span ttm:role="x-bg"> whose inner spans carry the word timing.
+        void ReadNodes(IEnumerable<XNode> nodes)
         {
-            var node = nodes[i];
-            if (node is XText textNode)
+            foreach (var node in nodes)
             {
-                var text = textNode.Value;
-                if (isWordSynced && cues.Count > 0)
+                if (node is XText textNode)
                 {
-                    interSpanText.Append(text);
-                }
-                else if (!isWordSynced)
-                {
-                    lineTextBuilder.Append(text);
-                }
-            }
-            else if (node is XElement childEl && childEl.Name.LocalName.Equals("span", StringComparison.OrdinalIgnoreCase))
-            {
-                var spanBeginAttr = childEl.Attributes().FirstOrDefault(a => a.Name.LocalName.Equals("begin", StringComparison.OrdinalIgnoreCase))?.Value;
-                var spanEndAttr = childEl.Attributes().FirstOrDefault(a => a.Name.LocalName.Equals("end", StringComparison.OrdinalIgnoreCase))?.Value;
-                var spanText = childEl.Value;
-
-                var spanStartTicks = ParseSpanTimestampToTicks(spanBeginAttr, startTicks);
-                var spanEndTicks = ParseSpanTimestampToTicks(spanEndAttr, startTicks);
-
-                string wordPrefix = string.Empty;
-                if (interSpanText.Length > 0)
-                {
-                    var gap = interSpanText.ToString();
-                    interSpanText.Clear();
-                    if (!string.IsNullOrWhiteSpace(gap))
+                    var text = textNode.Value;
+                    // Whitespace before the first word is formatting; after
+                    // any word, timed or not, it separates words.
+                    if (isWordSynced && lineTextBuilder.Length > 0)
                     {
-                        wordPrefix = gap;
+                        interSpanText.Append(text);
                     }
-                    else if (gap.Length > 0)
+                    else if (!isWordSynced)
                     {
-                        if (lineTextBuilder.Length > 0
-                            && !char.IsWhiteSpace(lineTextBuilder[lineTextBuilder.Length - 1])
-                            && (spanText.Length == 0 || !char.IsWhiteSpace(spanText[0])))
+                        lineTextBuilder.Append(text);
+                    }
+                }
+                else if (node is XElement childEl && childEl.Name.LocalName.Equals("span", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (childEl.Elements().Any(e => e.Name.LocalName.Equals("span", StringComparison.OrdinalIgnoreCase)))
+                    {
+                        // Background vocals sit against the lead words in
+                        // the source; keep a space between them in the text.
+                        if (isWordSynced && lineTextBuilder.Length > 0 && interSpanText.Length == 0)
                         {
-                            wordPrefix = " ";
+                            interSpanText.Append(' ');
+                        }
+
+                        ReadNodes(childEl.Nodes());
+                        if (isWordSynced && lineTextBuilder.Length > 0 && interSpanText.Length == 0)
+                        {
+                            interSpanText.Append(' ');
+                        }
+
+                        continue;
+                    }
+
+                    var spanBeginAttr = childEl.Attributes().FirstOrDefault(a => a.Name.LocalName.Equals("begin", StringComparison.OrdinalIgnoreCase))?.Value;
+                    var spanEndAttr = childEl.Attributes().FirstOrDefault(a => a.Name.LocalName.Equals("end", StringComparison.OrdinalIgnoreCase))?.Value;
+                    var spanText = childEl.Value;
+
+                    var spanStartTicks = ParseSpanTimestampToTicks(spanBeginAttr, startTicks);
+                    var spanEndTicks = ParseSpanTimestampToTicks(spanEndAttr, startTicks);
+
+                    string wordPrefix = string.Empty;
+                    if (interSpanText.Length > 0)
+                    {
+                        var gap = interSpanText.ToString();
+                        interSpanText.Clear();
+                        if (!string.IsNullOrWhiteSpace(gap))
+                        {
+                            wordPrefix = gap;
+                        }
+                        else if (gap.Length > 0)
+                        {
+                            if (lineTextBuilder.Length > 0
+                                && !char.IsWhiteSpace(lineTextBuilder[lineTextBuilder.Length - 1])
+                                && (spanText.Length == 0 || !char.IsWhiteSpace(spanText[0])))
+                            {
+                                wordPrefix = " ";
+                            }
                         }
                     }
-                }
 
-                var wordText = wordPrefix + spanText;
-                var startCharPos = lineTextBuilder.Length;
-                lineTextBuilder.Append(wordText);
-                var endCharPos = lineTextBuilder.Length;
+                    var wordText = wordPrefix + spanText;
+                    var startCharPos = lineTextBuilder.Length;
+                    lineTextBuilder.Append(wordText);
+                    var endCharPos = lineTextBuilder.Length;
 
-                if (spanStartTicks.HasValue)
-                {
-                    cues.Add(new LyricLineCue(
-                        position: startCharPos,
-                        endPosition: endCharPos,
-                        start: spanStartTicks.Value,
-                        end: spanEndTicks,
-                        word: wordText));
+                    if (spanStartTicks.HasValue)
+                    {
+                        cues.Add(new LyricLineCue(
+                            position: startCharPos,
+                            endPosition: endCharPos,
+                            start: spanStartTicks.Value,
+                            end: spanEndTicks,
+                            word: wordText));
+                    }
                 }
             }
         }
+
+        ReadNodes(pEl.Nodes());
 
         var textStr = lineTextBuilder.ToString();
         if (!isWordSynced || cues.Count == 0)
