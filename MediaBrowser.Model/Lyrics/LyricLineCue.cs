@@ -13,13 +13,15 @@ public class LyricLineCue
     /// <param name="start">The start of the timestamp the lyric is synced to in ticks.</param>
     /// <param name="end">The end of the timestamp the lyric is synced to in ticks.</param>
     /// <param name="word">The word text for this cue.</param>
-    public LyricLineCue(int position, int endPosition, long start, long? end, string? word = null)
+    /// <param name="isBackground">Whether the word is a background vocal.</param>
+    public LyricLineCue(int position, int endPosition, long start, long? end, string? word = null, bool isBackground = false)
     {
         Position = position;
         EndPosition = endPosition;
         Start = start;
         End = end;
         Word = word;
+        IsBackground = isBackground;
     }
 
     /// <summary>
@@ -46,4 +48,10 @@ public class LyricLineCue
     /// Gets the word text.
     /// </summary>
     public string? Word { get; }
+
+    /// <summary>
+    /// Gets a value indicating whether the word is a background vocal, such as
+    /// a TTML span with <c>ttm:role="x-bg"</c>.
+    /// </summary>
+    public bool IsBackground { get; }
 }

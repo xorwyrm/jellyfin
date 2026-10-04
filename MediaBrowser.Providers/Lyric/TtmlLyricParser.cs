@@ -242,7 +242,7 @@ public class TtmlLyricParser : ILyricParser
 
         // Spans can nest: Apple Music wraps background vocals in a
         // <span ttm:role="x-bg"> whose inner spans carry the word timing.
-        void ReadNodes(IEnumerable<XNode> nodes)
+        void ReadNodes(IEnumerable<XNode> nodes, bool background)
         {
             foreach (var node in nodes)
             {
@@ -262,6 +262,7 @@ public class TtmlLyricParser : ILyricParser
                 }
                 else if (node is XElement childEl && childEl.Name.LocalName.Equals("span", StringComparison.OrdinalIgnoreCase))
                 {
+                    var spanBackground = background || IsBackgroundSpan(childEl);
                     if (childEl.Elements().Any(e => e.Name.LocalName.Equals("span", StringComparison.OrdinalIgnoreCase)))
                     {
                         // Background vocals sit against the lead words in
@@ -271,7 +272,7 @@ public class TtmlLyricParser : ILyricParser
                             interSpanText.Append(' ');
                         }
 
-                        ReadNodes(childEl.Nodes());
+                        ReadNodes(childEl.Nodes(), spanBackground);
                         if (isWordSynced && lineTextBuilder.Length > 0 && interSpanText.Length == 0)
                         {
                             interSpanText.Append(' ');
@@ -319,13 +320,14 @@ public class TtmlLyricParser : ILyricParser
                             endPosition: endCharPos,
                             start: spanStartTicks.Value,
                             end: spanEndTicks,
-                            word: wordText));
+                            word: wordText,
+                            isBackground: spanBackground));
                     }
                 }
             }
         }
 
-        ReadNodes(pEl.Nodes());
+        ReadNodes(pEl.Nodes(), false);
 
         var textStr = lineTextBuilder.ToString();
         if (!isWordSynced || cues.Count == 0)
@@ -354,6 +356,13 @@ public class TtmlLyricParser : ILyricParser
             translation: translation,
             singer: singer,
             section: sectionName);
+    }
+
+    private static bool IsBackgroundSpan(XElement span)
+    {
+        return span.Attributes().Any(a =>
+            a.Name.LocalName.Equals("role", StringComparison.OrdinalIgnoreCase)
+            && a.Value.Equals("x-bg", StringComparison.OrdinalIgnoreCase));
     }
 
     private long? ParseTtmlTimestampToTicks(string? ts)
