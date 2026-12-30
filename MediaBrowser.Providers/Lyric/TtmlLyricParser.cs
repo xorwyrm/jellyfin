@@ -382,21 +382,21 @@ public class TtmlLyricParser : ILyricParser
                 return (long)Math.Round(ms * TimeSpan.TicksPerMillisecond);
             }
         }
-        else if (ts.EndsWith('s') || ts.EndsWith('S'))
+        else if (ts[^1] is 's' or 'S')
         {
             if (double.TryParse(ts.Substring(0, ts.Length - 1).Trim(), out double s))
             {
                 return (long)Math.Round(s * TimeSpan.TicksPerSecond);
             }
         }
-        else if (ts.EndsWith('m') || ts.EndsWith('M'))
+        else if (ts[^1] is 'm' or 'M')
         {
             if (double.TryParse(ts.Substring(0, ts.Length - 1).Trim(), out double m))
             {
                 return (long)Math.Round(m * TimeSpan.TicksPerMinute);
             }
         }
-        else if (ts.EndsWith('h') || ts.EndsWith('H'))
+        else if (ts[^1] is 'h' or 'H')
         {
             if (double.TryParse(ts.Substring(0, ts.Length - 1).Trim(), out double h))
             {
@@ -441,10 +441,7 @@ public class TtmlLyricParser : ILyricParser
         ts = ts.Trim();
         bool isRelative = false;
 
-        if (ts.EndsWith("ms", StringComparison.OrdinalIgnoreCase) ||
-            ts.EndsWith('s') || ts.EndsWith('S') ||
-            ts.EndsWith('m') || ts.EndsWith('M') ||
-            ts.EndsWith('h') || ts.EndsWith('H'))
+        if (ts[^1] is 's' or 'S' or 'm' or 'M' or 'h' or 'H')
         {
             isRelative = true;
         }
